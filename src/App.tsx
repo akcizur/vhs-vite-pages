@@ -288,7 +288,7 @@ export default function App() {
     }
 
     if (command.startsWith('GLITCH ')) {
-      const query = raw.trim().split(/\\s+/).slice(1).join(' ');
+      const query = raw.trim().slice(raw.trim().indexOf(' ') + 1);
       const entry = resolveGlitch(query);
       if (entry) {
         setActiveGlitchId(entry.id);
