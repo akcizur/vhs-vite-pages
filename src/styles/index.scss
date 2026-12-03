@@ -147,6 +147,10 @@ input:focus-visible {
 }
 
 .terminal-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28em;
   margin: 0;
   font-size: clamp(26px, 7vw, 42px);
   font-weight: 700;
@@ -203,10 +207,21 @@ input:focus-visible {
   }
 }
 
-.menu-indicator {
-  width: 0.7em;
-  flex: 0 0 0.7em;
-  text-align: center;
+.menu-icon,
+.menu-active-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  shape-rendering: crispEdges;
+}
+
+.menu-active-icon {
+  margin-left: auto;
+}
+
+.menu-label {
+  min-width: 0;
 }
 
 .menu-help {
@@ -307,6 +322,8 @@ input:focus-visible {
 }
 
 .command-submit {
+  display: grid;
+  place-items: center;
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
@@ -321,6 +338,21 @@ input:focus-visible {
     background: var(--phosphor);
     color: #020702;
   }
+}
+
+.command-submit-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  shape-rendering: crispEdges;
+}
+
+.terminal-title-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  shape-rendering: crispEdges;
 }
 
 .command-hint {
