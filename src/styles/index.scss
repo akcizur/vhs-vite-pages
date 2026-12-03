@@ -105,44 +105,12 @@ input:focus-visible {
   pointer-events: none;
 }
 
-.phosphor-toolbar {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 12px 4px;
-}
-
-.phosphor-button,
 .menu-option,
 .command-submit {
   border: 1px solid currentColor;
   border-radius: 0;
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
-}
-
-.phosphor-button {
-  padding: 5px 16px 3px;
-  border-color: var(--button-color);
-  background: transparent;
-  color: var(--button-color);
-  font-size: clamp(15px, 4.4vw, 21px);
-  font-weight: 700;
-  line-height: 1;
-  text-shadow: 0 0 8px var(--button-color);
-
-  &:hover,
-  &.is-active {
-    background: var(--button-color);
-    color: #020702;
-    box-shadow: 0 0 12px var(--button-color);
-    text-shadow: none;
-  }
 }
 
 .storage-warning {
@@ -391,15 +359,6 @@ input:focus-visible {
 }
 
 @media (max-width: 420px) {
-  .phosphor-toolbar {
-    gap: 6px;
-    padding-inline: 8px;
-  }
-
-  .phosphor-button {
-    padding-inline: 12px;
-  }
-
   .terminal-main {
     padding-inline: 9px;
   }
