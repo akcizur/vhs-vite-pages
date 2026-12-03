@@ -39,7 +39,7 @@ export function GlitchArchive({ selectedId, demoActive, onSelect, onToggleDemo, 
   };
 
   return (
-    <section className="glitch-archive" aria-label="Glitch archive" onKeyDown={handleListKeyDown}>
+    <section className="glitch-archive" aria-label="Glitch archive" onClick={(event) => event.stopPropagation()} onKeyDown={handleListKeyDown}>
       <header className="glitch-archive__header">
         <div>
           <p className="glitch-archive__eyebrow">DATABASE // GRAPHICS FAILURE INDEX</p>
