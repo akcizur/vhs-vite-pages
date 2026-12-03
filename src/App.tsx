@@ -84,7 +84,8 @@ export default function App() {
   const [executing, setExecuting] = useState(false);
   const [glitchTop, setGlitchTop] = useState(32);
   const [glitchOn, setGlitchOn] = useState(false);
-  const [logLines, setLogLines] = useState<string[]>(INITIAL_LOG);
+  const [logLines, setLogLines] = useState<string[]>([]);
+  const [isTyping, setIsTyping] = useState(true);
   const [showMenu, setShowMenu] = useState(true);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
@@ -94,6 +95,10 @@ export default function App() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const menuButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const logRef = useRef<HTMLDivElement | null>(null);
+  const typingQueueRef = useRef<string[]>(INITIAL_LOG);
+  const currentTypingLineRef = useRef('');
+  const currentTypingIndexRef = useRef(0);
+  const typingTimerRef = useRef<number | null>(null);
   const executeTimer = useRef<number | null>(null);
   const glitchTimer = useRef<number | null>(null);
 
@@ -127,12 +132,67 @@ export default function App() {
     if (element) element.scrollTop = element.scrollHeight;
   }, [logLines]);
 
+  useEffect(() => {
+    if (!isTyping) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const queued = [...typingQueueRef.current];
+      typingQueueRef.current = [];
+      currentTypingLineRef.current = '';
+      currentTypingIndexRef.current = 0;
+      if (queued.length > 0) {
+        setLogLines((previous) => [...previous, ...queued].slice(-120));
+      }
+      setIsTyping(false);
+      return;
+    }
+
+    typingTimerRef.current = window.setInterval(() => {
+      if (!currentTypingLineRef.current) {
+        const nextLine = typingQueueRef.current.shift();
+        if (nextLine === undefined) {
+          setIsTyping(false);
+          return;
+        }
+
+        currentTypingLineRef.current = nextLine;
+        currentTypingIndexRef.current = 0;
+        setLogLines((previous) => [...previous, ''].slice(-120));
+      }
+
+      const line = currentTypingLineRef.current;
+      if (currentTypingIndexRef.current < line.length) {
+        currentTypingIndexRef.current += 1;
+        const visibleText = line.slice(0, currentTypingIndexRef.current);
+        setLogLines((previous) => {
+          const next = [...previous];
+          if (next.length > 0) next[next.length - 1] = visibleText;
+          return next.slice(-120);
+        });
+      } else {
+        currentTypingLineRef.current = '';
+        currentTypingIndexRef.current = 0;
+        if (typingQueueRef.current.length === 0) setIsTyping(false);
+      }
+    }, 22);
+
+    return () => {
+      if (typingTimerRef.current !== null) {
+        window.clearInterval(typingTimerRef.current);
+        typingTimerRef.current = null;
+      }
+    };
+  }, [isTyping]);
+
   useEffect(() => () => {
     if (executeTimer.current !== null) window.clearTimeout(executeTimer.current);
+    if (typingTimerRef.current !== null) window.clearInterval(typingTimerRef.current);
   }, []);
 
   const appendLog = useCallback((lines: string[]) => {
-    setLogLines((previous) => [...previous, ...lines].slice(-120));
+    if (lines.length === 0) return;
+    typingQueueRef.current.push(...lines);
+    setIsTyping(true);
   }, []);
 
   const selectPhosphor = useCallback((next: Phosphor) => {
@@ -163,6 +223,10 @@ export default function App() {
     setInput('');
 
     if (['CLEAR', 'CLS', 'CISTIT', 'CLEAR SCREEN'].includes(command)) {
+      typingQueueRef.current = [];
+      currentTypingLineRef.current = '';
+      currentTypingIndexRef.current = 0;
+      setIsTyping(false);
       setLogLines([]);
       setShowMenu(true);
       return;
@@ -434,7 +498,7 @@ export default function App() {
               <p className="log-line is-empty">_</p>
             ) : (
               logLines.map((line, index) => (
-                <p className="log-line" key={`${index}-${line}`}>{line}</p>
+                <p className={`log-line${isTyping && index === logLines.length - 1 ? ' is-typing' : ''}`} key={`${index}-${line}`}>{line}</p>
               ))
             )}
           </div>
