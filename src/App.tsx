@@ -460,12 +460,14 @@ export default function App() {
         <div className="terminal-frame">
           <h1 className="terminal-title">
             <Terminal className="terminal-title-icon" width={24} height={24} aria-hidden="true" focusable="false" />
-            <span>&gt; VHS://MENU.EXE</span>
+            <span className="glitch-text" data-text="&gt; VHS://MENU.EXE">&gt; VHS://MENU.EXE</span>
           </h1>
 
           {showMenu && (
             <section className="terminal-menu" aria-label="Hlavní menu">
-              <h2 className="menu-heading">---------- MENU ----------</h2>
+              <h2 className="menu-heading glitch-text" data-text="---------- MENU ----------">
+                ---------- MENU ----------
+              </h2>
               <div className="menu-options" role="menu" aria-label="VHS menu">
                 {MENU_ITEMS.map((item, index) => {
                   const active = index === menuIndex;
