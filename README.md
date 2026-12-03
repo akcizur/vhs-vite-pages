@@ -4,7 +4,7 @@ Statický port dodaného VHS/Remix template pro GitHub Pages.
 
 ## Technologie
 
-- Vite 8 + React 19 + TypeScript
+- Vite 8 + React 19 + TypeScript + [Pixelarticons](https://github.com/halfmage/pixelarticons)
 - SCSS bez Tailwindu
 - GitHub Actions → GitHub Pages
 - Bez backendu, API rout, databáze a serverového runtime
@@ -50,6 +50,10 @@ env:
 ## Ukládání nastavení
 
 Původní template ukládal barvu displeje přes externí `actions` API. Implementace tohoto API nebyla v dodaném archivu a pro statický GitHub Pages web není potřeba. Výběr fosforu se nyní ukládá do `localStorage` prohlížeče, takže přetrvá po obnovení stránky na stejném zařízení a ve stejném prohlížeči. Při blokovaném úložišti aplikace dál funguje pouze v aktuální relaci.
+
+## Ikony
+
+Používá se knihovna [Pixelarticons](https://github.com/halfmage/pixelarticons), verze 2.4.2. React ikony jsou vykreslované jako SVG v rozměru 24×24 px a dědí aktuální barvu fosforu. Knihovna je distribuována pod MIT licencí.
 
 ## Animace terminálu
 
