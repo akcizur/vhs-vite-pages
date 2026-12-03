@@ -158,6 +158,38 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.glitch-text {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  transform-origin: center;
+  animation: vhs-noise-distort 1s linear infinite;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  color: var(--phosphor);
+  content: attr(data-text);
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: none;
+  white-space: inherit;
+}
+
+.glitch-text::before {
+  clip-path: inset(0 0 54% 0);
+  animation: vhs-noise-left 0.2s linear infinite;
+}
+
+.glitch-text::after {
+  clip-path: inset(48% 0 0 0);
+  animation: vhs-noise-right 0.2s linear infinite;
+}
+
 .terminal-menu {
   margin-top: 16px;
 }
@@ -383,6 +415,28 @@ input:focus-visible {
 @keyframes vhs-blink {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
+}
+
+@keyframes vhs-noise-left {
+  0%, 20%, 40%, 60%, 70%, 90% { opacity: 0; transform: translateX(0); }
+  10% { opacity: 0.12; }
+  50% { opacity: 0.42; transform: translateX(-2px); }
+  80% { opacity: 0.22; }
+  100% { opacity: 0.48; transform: translateX(1px); }
+}
+
+@keyframes vhs-noise-right {
+  0%, 20%, 40%, 60%, 70%, 90% { opacity: 0; transform: translateX(0); }
+  10% { opacity: 0.12; }
+  50% { opacity: 0.42; transform: translateX(2px); }
+  80% { opacity: 0.22; }
+  100% { opacity: 0.48; transform: translateX(-1px); }
+}
+
+@keyframes vhs-noise-distort {
+  0%, 3%, 5%, 42%, 44%, 100% { transform: scaleY(1) scaleX(1); }
+  4.3% { transform: scaleY(1.35) scaleX(1); }
+  43% { transform: scaleY(1) scaleX(1.07); }
 }
 
 @keyframes vhs-flicker {
