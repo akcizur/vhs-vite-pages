@@ -57,7 +57,7 @@ Používá se knihovna [Pixelarticons](https://github.com/halfmage/pixelarticons
 
 ## Animace terminálu
 
-Text systémových hlášek a výstupu příkazů se vypisuje postupně znak po znaku v CRT typewriter stylu. Efekt respektuje systémové nastavení omezení pohybu.
+Text systémových hlášek a výstupu příkazů se vypisuje postupně znak po znaku v CRT typewriter stylu. Nadpis a hlavička menu používají vrstvený glitch inspirovaný nepravidelným posunem, krátkým výpadkem opacity a deformací textu. Efekt zachovává aktuální fosforovou barvu a respektuje systémové nastavení omezení pohybu.
 
 ## Příkazy terminálu
 
