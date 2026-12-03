@@ -51,6 +51,10 @@ env:
 
 Původní template ukládal barvu displeje přes externí `actions` API. Implementace tohoto API nebyla v dodaném archivu a pro statický GitHub Pages web není potřeba. Výběr fosforu se nyní ukládá do `localStorage` prohlížeče, takže přetrvá po obnovení stránky na stejném zařízení a ve stejném prohlížeči. Při blokovaném úložišti aplikace dál funguje pouze v aktuální relaci.
 
+## Animace terminálu
+
+Text systémových hlášek a výstupu příkazů se vypisuje postupně znak po znaku v CRT typewriter stylu. Efekt respektuje systémové nastavení omezení pohybu.
+
 ## Příkazy terminálu
 
 - `HELP`, `?`, `POMOC`
