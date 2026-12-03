@@ -240,6 +240,13 @@ input:focus-visible {
   &.is-empty {
     opacity: 0.6;
   }
+
+  &.is-typing::after {
+    content: '▯';
+    display: inline-block;
+    margin-left: 3px;
+    animation: vhs-blink 1s steps(1) infinite;
+  }
 }
 
 .execution-status {
