@@ -96,6 +96,7 @@ export default function App() {
 
   const draftRef = useRef('');
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const menuButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const logRef = useRef<HTMLDivElement | null>(null);
   const executeTimer = useRef<number | null>(null);
   const glitchTimer = useRef<number | null>(null);
@@ -289,7 +290,36 @@ export default function App() {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.tagName === 'INPUT') return;
-      if (target?.tagName === 'BUTTON' && (event.key === 'Enter' || event.key === ' ')) return;
+
+      const focusedMenuButton = target?.closest<HTMLButtonElement>('[data-menu-item]');
+      if (focusedMenuButton) {
+        const currentIndex = Number(focusedMenuButton.dataset.menuItem);
+        let nextIndex: number | null = null;
+
+        if (event.key === 'ArrowDown') {
+          nextIndex = (currentIndex + 1) % MENU_ITEMS.length;
+        } else if (event.key === 'ArrowUp') {
+          nextIndex = (currentIndex - 1 + MENU_ITEMS.length) % MENU_ITEMS.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = MENU_ITEMS.length - 1;
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault();
+          setExecuting(false);
+          setMenuIndex(nextIndex);
+          menuButtonRefs.current[nextIndex]?.focus();
+          return;
+        }
+
+        // Keep native Enter/Space activation for the button that actually has focus.
+        if (event.key === 'Enter' || event.key === ' ') return;
+      }
+
+      // Toolbar and submit buttons keep their native keyboard behavior.
+      if (target?.closest('button')) return;
 
       if (event.key === 'Escape') {
         setShowMenu(true);
@@ -304,6 +334,14 @@ export default function App() {
         event.preventDefault();
         setExecuting(false);
         setMenuIndex((index) => (index - 1 + MENU_ITEMS.length) % MENU_ITEMS.length);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setExecuting(false);
+        setMenuIndex(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setExecuting(false);
+        setMenuIndex(MENU_ITEMS.length - 1);
       } else if (event.key === 'Enter') {
         event.preventDefault();
         runMenuItem(menuIndex);
@@ -356,7 +394,7 @@ export default function App() {
                 '--button-glow': color.glow,
               } as PhosphorButtonStyle}
             >
-              {color.label}
+              {`[${color.label}]`}
             </button>
           );
         })}
@@ -385,6 +423,9 @@ export default function App() {
                       role="menuitem"
                       aria-current={active ? 'true' : undefined}
                       className={`menu-option${active ? ' is-active' : ''}`}
+                      data-menu-item={index}
+                      ref={(element) => { menuButtonRefs.current[index] = element; }}
+                      tabIndex={active ? 0 : -1}
                       onMouseEnter={() => {
                         setExecuting(false);
                         setMenuIndex(index);
