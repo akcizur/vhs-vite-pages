@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, CSSProperties } from 'react';
+import {
+  ChevronRight,
+  Clock,
+  CornerDownLeft,
+  Globe,
+  SettingsCog,
+  Terminal,
+  Tv,
+  Video,
+} from 'pixelarticons/react';
 
 type Phosphor = 'GREEN' | 'AMBER' | 'WHITE';
 type PhosphorConfig = {
@@ -23,6 +33,8 @@ const MENU_ITEMS = [
   'SET UP CHANNEL',
   'IDIOMA/LANGUE:ENGLISH',
 ] as const;
+
+const MENU_ICONS = [Video, SettingsCog, Clock, Tv, Globe] as const;
 
 const PHOSPHORS: Record<Phosphor, PhosphorConfig> = {
   GREEN: {
@@ -446,7 +458,10 @@ export default function App() {
 
       <main className="terminal-main" onClick={focusInput}>
         <div className="terminal-frame">
-          <h1 className="terminal-title">&gt; VHS://MENU.EXE</h1>
+          <h1 className="terminal-title">
+            <Terminal className="terminal-title-icon" width={24} height={24} aria-hidden="true" focusable="false" />
+            <span>&gt; VHS://MENU.EXE</span>
+          </h1>
 
           {showMenu && (
             <section className="terminal-menu" aria-label="Hlavní menu">
@@ -454,6 +469,7 @@ export default function App() {
               <div className="menu-options" role="menu" aria-label="VHS menu">
                 {MENU_ITEMS.map((item, index) => {
                   const active = index === menuIndex;
+                  const MenuIcon = MENU_ICONS[index];
                   return (
                     <button
                       key={item}
@@ -475,8 +491,9 @@ export default function App() {
                         inputRef.current?.blur();
                       }}
                     >
-                      <span className="menu-indicator" aria-hidden="true">{active ? '›' : ' '}</span>
-                      <span>{item}</span>
+                      <MenuIcon className="menu-icon" width={24} height={24} aria-hidden="true" focusable="false" />
+                      <span className="menu-label">{item}</span>
+                      {active && <ChevronRight className="menu-active-icon" width={24} height={24} aria-hidden="true" focusable="false" />}
                     </button>
                   );
                 })}
@@ -528,7 +545,9 @@ export default function App() {
               style={{ width: `${Math.max(input.length, 1)}ch` }}
             />
             <span className="command-cursor" aria-hidden="true">▯</span>
-            <button className="command-submit" type="submit" aria-label="Spustit příkaz">↵</button>
+            <button className="command-submit" type="submit" aria-label="Spustit příkaz">
+              <CornerDownLeft className="command-submit-icon" width={20} height={20} aria-hidden="true" focusable="false" />
+            </button>
           </form>
           <p className="command-hint">HISTORIE: [↑] [↓] V ŘÁDKU <span aria-hidden="true">•</span> ESC = MENU</p>
         </div>
