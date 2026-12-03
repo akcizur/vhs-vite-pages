@@ -1,0 +1,464 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent, KeyboardEvent, CSSProperties } from 'react';
+
+type Phosphor = 'GREEN' | 'AMBER' | 'WHITE';
+type PhosphorConfig = {
+  primary: string;
+  dim: string;
+  bright: string;
+  glow: string;
+  label: string;
+};
+type ShellStyle = CSSProperties & {
+  '--phosphor': string;
+  '--phosphor-dim': string;
+  '--phosphor-bright': string;
+  '--phosphor-glow': string;
+};
+type PhosphorButtonStyle = CSSProperties & {
+  '--button-color': string;
+  '--button-glow': string;
+};
+
+const MENU_ITEMS = [
+  'SET UP VCR',
+  'SET UP FEATURE',
+  'SET CLOCK',
+  'SET UP CHANNEL',
+  'IDIOMA/LANGUE:ENGLISH',
+] as const;
+
+const PHOSPHORS: Record<Phosphor, PhosphorConfig> = {
+  GREEN: {
+    primary: '#00FF41',
+    dim: '#008F2B',
+    bright: '#B6FFB6',
+    glow: '0 0 8px #00FF41, 0 0 22px rgba(0,255,65,0.45)',
+    label: 'ZELENÝ',
+  },
+  AMBER: {
+    primary: '#FFB000',
+    dim: '#8A5A00',
+    bright: '#FFE9A8',
+    glow: '0 0 8px #FFB000, 0 0 22px rgba(255,157,0,0.45)',
+    label: 'ORANŽOVÝ',
+  },
+  WHITE: {
+    primary: '#E8FFE8',
+    dim: '#8AA88A',
+    bright: '#FFFFFF',
+    glow: '0 0 8px #E8FFE8, 0 0 22px rgba(232,255,232,0.4)',
+    label: 'BÍLÝ',
+  },
+};
+
+const PHOSPHOR_KEYS = Object.keys(PHOSPHORS) as Phosphor[];
+const STORAGE_KEY = 'vhs-menu-phosphor-v1';
+const INITIAL_LOG = [
+  'LOADING VCR.SYS... OK',
+  'MEMORY CHECK: 640K OK',
+  'Napis HELP pro seznam prikazu.',
+];
+
+function normalizeCommand(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function readStoredPhosphor(): Phosphor {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored && PHOSPHOR_KEYS.includes(stored as Phosphor)) {
+      return stored as Phosphor;
+    }
+  } catch {
+    // The app remains usable for the current session when storage is blocked.
+  }
+  return 'GREEN';
+}
+
+export default function App() {
+  const [phosphor, setPhosphor] = useState<Phosphor>(readStoredPhosphor);
+  const [storageError, setStorageError] = useState(false);
+  const [menuIndex, setMenuIndex] = useState(0);
+  const [executing, setExecuting] = useState(false);
+  const [glitchTop, setGlitchTop] = useState(32);
+  const [glitchOn, setGlitchOn] = useState(false);
+  const [logLines, setLogLines] = useState<string[]>(INITIAL_LOG);
+  const [showMenu, setShowMenu] = useState(true);
+  const [input, setInput] = useState('');
+  const [history, setHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+
+  const draftRef = useRef('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const logRef = useRef<HTMLDivElement | null>(null);
+  const executeTimer = useRef<number | null>(null);
+  const glitchTimer = useRef<number | null>(null);
+
+  const ph = PHOSPHORS[phosphor];
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, phosphor);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }, [phosphor]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setGlitchTop(8 + Math.floor(Math.random() * 76));
+      setGlitchOn(true);
+      if (glitchTimer.current !== null) window.clearTimeout(glitchTimer.current);
+      glitchTimer.current = window.setTimeout(() => setGlitchOn(false), 170);
+    }, 2600);
+
+    return () => {
+      window.clearInterval(interval);
+      if (glitchTimer.current !== null) window.clearTimeout(glitchTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const element = logRef.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [logLines]);
+
+  useEffect(() => () => {
+    if (executeTimer.current !== null) window.clearTimeout(executeTimer.current);
+  }, []);
+
+  const appendLog = useCallback((lines: string[]) => {
+    setLogLines((previous) => [...previous, ...lines].slice(-120));
+  }, []);
+
+  const selectPhosphor = useCallback((next: Phosphor) => {
+    setPhosphor(next);
+  }, []);
+
+  const triggerExecute = useCallback((index: number) => {
+    setMenuIndex(index);
+    setExecuting(true);
+    if (executeTimer.current !== null) window.clearTimeout(executeTimer.current);
+    executeTimer.current = window.setTimeout(() => setExecuting(false), 1400);
+  }, []);
+
+  const runMenuItem = useCallback((index: number) => {
+    triggerExecute(index);
+    appendLog([`> ${MENU_ITEMS[index]}`, `EXECUTING: ${MENU_ITEMS[index]}... OK`]);
+  }, [appendLog, triggerExecute]);
+
+  const executeCommand = useCallback(() => {
+    const raw = input.trim();
+    if (!raw) return;
+
+    const command = normalizeCommand(raw);
+    const echo = `> ${raw}`;
+    setHistory((previous) => [...previous, raw].slice(-80));
+    setHistoryIndex(-1);
+    draftRef.current = '';
+    setInput('');
+
+    if (['CLEAR', 'CLS', 'CISTIT', 'CLEAR SCREEN'].includes(command)) {
+      setLogLines([]);
+      setShowMenu(true);
+      return;
+    }
+
+    if (['HELP', '?', 'POMOC'].includes(command)) {
+      appendLog([
+        echo,
+        'HELP - SEZNAM PRIKAZU:',
+        'MENU / 1-5 / VCR / FEATURE / CLOCK / CHANNEL',
+        'COLOR GREEN / ORANGE / WHITE',
+        'CLEAR / PLAY / STOP / EJECT / EXIT',
+      ]);
+      return;
+    }
+
+    if (command === 'MENU') {
+      setShowMenu(true);
+      appendLog([echo, 'MENU... OK']);
+      return;
+    }
+
+    const menuCommands: Record<string, number> = {
+      'SET UP VCR': 0,
+      'SETUP VCR': 0,
+      VCR: 0,
+      '1': 0,
+      'SET UP FEATURE': 1,
+      'SETUP FEATURE': 1,
+      FEATURE: 1,
+      '2': 1,
+      'SET CLOCK': 2,
+      CLOCK: 2,
+      '3': 2,
+      'SET UP CHANNEL': 3,
+      'SETUP CHANNEL': 3,
+      CHANNEL: 3,
+      '4': 3,
+      IDIOMA: 4,
+      LANGUE: 4,
+      ENGLISH: 4,
+      '5': 4,
+      'IDIOMA/LANGUE:ENGLISH': 4,
+      'IDIOMA/LANGUE': 4,
+    };
+
+    if (Object.prototype.hasOwnProperty.call(menuCommands, command)) {
+      const index = menuCommands[command];
+      triggerExecute(index);
+      appendLog([echo, `EXECUTING: ${MENU_ITEMS[index]}... OK`]);
+      return;
+    }
+
+    if (['COLOR GREEN', 'GREEN', 'ZELENY', 'ZELENA'].includes(command)) {
+      selectPhosphor('GREEN');
+      appendLog([echo, 'COLOR: ZELENY... OK']);
+      return;
+    }
+
+    if (['COLOR ORANGE', 'ORANGE', 'ORANZOVY', 'ORANZOVA'].includes(command)) {
+      selectPhosphor('AMBER');
+      appendLog([echo, 'COLOR: ORANZOVY... OK']);
+      return;
+    }
+
+    if (['COLOR WHITE', 'WHITE', 'BILY', 'BILA'].includes(command)) {
+      selectPhosphor('WHITE');
+      appendLog([echo, 'COLOR: BILY... OK']);
+      return;
+    }
+
+    if (['PLAY', 'STOP', 'EJECT'].includes(command)) {
+      appendLog([echo, `${command}...`]);
+      return;
+    }
+
+    if (['EXIT', 'KONEC', 'END'].includes(command)) {
+      appendLog([echo, 'PRESS (MENU) TO END']);
+      return;
+    }
+
+    appendLog([echo, `UNKNOWN COMMAND: ${raw} - napis HELP`]);
+  }, [appendLog, input, selectPhosphor, triggerExecute]);
+
+  const handleInputKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (history.length === 0) return;
+      if (historyIndex === -1) draftRef.current = input;
+      const nextIndex = historyIndex === -1
+        ? history.length - 1
+        : Math.max(0, historyIndex - 1);
+      setHistoryIndex(nextIndex);
+      setInput(history[nextIndex]);
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (historyIndex === -1) return;
+      const nextIndex = historyIndex + 1;
+      if (nextIndex >= history.length) {
+        setHistoryIndex(-1);
+        setInput(draftRef.current);
+      } else {
+        setHistoryIndex(nextIndex);
+        setInput(history[nextIndex]);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      inputRef.current?.blur();
+      setShowMenu(true);
+      appendLog(['MENU... OK']);
+    }
+  }, [appendLog, history, historyIndex, input]);
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName === 'INPUT') return;
+      if (target?.tagName === 'BUTTON' && (event.key === 'Enter' || event.key === ' ')) return;
+
+      if (event.key === 'Escape') {
+        setShowMenu(true);
+        return;
+      }
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setExecuting(false);
+        setMenuIndex((index) => (index + 1) % MENU_ITEMS.length);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setExecuting(false);
+        setMenuIndex((index) => (index - 1 + MENU_ITEMS.length) % MENU_ITEMS.length);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        runMenuItem(menuIndex);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuIndex, runMenuItem]);
+
+  const focusInput = () => inputRef.current?.focus();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    executeCommand();
+  };
+
+  const shellStyle = {
+    '--phosphor': ph.primary,
+    '--phosphor-dim': ph.dim,
+    '--phosphor-bright': ph.bright,
+    '--phosphor-glow': ph.glow,
+  } as ShellStyle;
+
+  return (
+    <div className="vhs-shell" style={shellStyle}>
+      <div className="screen-effects scanlines" aria-hidden="true" />
+      <div className="screen-effects vignette" aria-hidden="true" />
+      {glitchOn && (
+        <div
+          className="glitch-flash"
+          aria-hidden="true"
+          style={{ top: `${glitchTop}%`, background: ph.primary, boxShadow: ph.glow }}
+        />
+      )}
+
+      <header className="phosphor-toolbar" aria-label="Výběr barvy displeje">
+        {PHOSPHOR_KEYS.map((key) => {
+          const color = PHOSPHORS[key];
+          const active = phosphor === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`phosphor-button${active ? ' is-active' : ''}`}
+              onClick={() => selectPhosphor(key)}
+              aria-pressed={active}
+              style={{
+                '--button-color': color.primary,
+                '--button-glow': color.glow,
+              } as PhosphorButtonStyle}
+            >
+              {color.label}
+            </button>
+          );
+        })}
+      </header>
+
+      {storageError && (
+        <p className="storage-warning" role="status">
+          LOCAL SAVE UNAVAILABLE — SESSION ONLY
+        </p>
+      )}
+
+      <main className="terminal-main" onClick={focusInput}>
+        <div className="terminal-frame">
+          <h1 className="terminal-title">&gt; VHS://MENU.EXE</h1>
+
+          {showMenu && (
+            <section className="terminal-menu" aria-label="Hlavní menu">
+              <h2 className="menu-heading">---------- MENU ----------</h2>
+              <div className="menu-options" role="menu" aria-label="VHS menu">
+                {MENU_ITEMS.map((item, index) => {
+                  const active = index === menuIndex;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="menuitem"
+                      aria-current={active ? 'true' : undefined}
+                      className={`menu-option${active ? ' is-active' : ''}`}
+                      onMouseEnter={() => {
+                        setExecuting(false);
+                        setMenuIndex(index);
+                      }}
+                      onFocus={() => setMenuIndex(index)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        runMenuItem(index);
+                        inputRef.current?.blur();
+                      }}
+                    >
+                      <span className="menu-indicator" aria-hidden="true">{active ? '›' : ' '}</span>
+                      <span>{item}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="menu-help">
+                SELECT: [↑] [↓] KEY <span aria-hidden="true">|</span> SET: [ENTER] KEY <span aria-hidden="true">|</span> END: [ACTION] KEY
+              </p>
+            </section>
+          )}
+
+          <div
+            ref={logRef}
+            className="terminal-log"
+            role="log"
+            aria-live="polite"
+            aria-label="Terminal log"
+          >
+            {logLines.length === 0 ? (
+              <p className="log-line is-empty">_</p>
+            ) : (
+              logLines.map((line, index) => (
+                <p className="log-line" key={`${index}-${line}`}>{line}</p>
+              ))
+            )}
+          </div>
+
+          <p className="execution-status" aria-live="polite">
+            {executing ? `&gt; EXECUTING: ${MENU_ITEMS[menuIndex]}...` : '\u00A0'}
+          </p>
+
+          <form className="command-form" onSubmit={handleSubmit} onClick={(event) => event.stopPropagation()}>
+            <label htmlFor="vhs-command" className="command-label">C:\VHS&gt;&nbsp;</label>
+            <input
+              id="vhs-command"
+              ref={inputRef}
+              className="command-input"
+              value={input}
+              onChange={(event) => {
+                setInput(event.target.value);
+                setHistoryIndex(-1);
+              }}
+              onKeyDown={handleInputKeyDown}
+              aria-label="Příkazový řádek"
+              autoCapitalize="off"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              style={{ width: `${Math.max(input.length, 1)}ch` }}
+            />
+            <span className="command-cursor" aria-hidden="true">▯</span>
+            <button className="command-submit" type="submit" aria-label="Spustit příkaz">↵</button>
+          </form>
+          <p className="command-hint">HISTORIE: [↑] [↓] V ŘÁDKU <span aria-hidden="true">•</span> ESC = MENU</p>
+        </div>
+      </main>
+
+      <footer className="system-footer">
+        <span>VCR.SYS&nbsp; / &nbsp;640K OK</span>
+        <span>{storageError ? 'SESSION MODE' : 'LOCAL MODE'}</span>
+      </footer>
+    </div>
+  );
+}
