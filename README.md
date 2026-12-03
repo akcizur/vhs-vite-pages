@@ -56,7 +56,7 @@ Původní template ukládal barvu displeje přes externí `actions` API. Impleme
 - `HELP`, `?`, `POMOC`
 - `MENU`
 - `1`–`5`, `VCR`, `FEATURE`, `CLOCK`, `CHANNEL`
-- `COLOR GREEN`, `COLOR ORANGE`, `COLOR WHITE`
+- `SET COLOR GREEN`, `SET COLOR ORANGE`, `SET COLOR NEUTRAL`
 - `CLEAR`, `CLS`
 - `PLAY`, `STOP`, `EJECT`, `EXIT`
 
