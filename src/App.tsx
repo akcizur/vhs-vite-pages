@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, CSSProperties } from 'react';
+import { GlitchArchive } from './components/GlitchArchive';
+import { resolveGlitch } from './data/glitches';
 import {
   ChevronRight,
   Clock,
@@ -32,9 +34,10 @@ const MENU_ITEMS = [
   'SET CLOCK',
   'SET UP CHANNEL',
   'IDIOMA/LANGUE:ENGLISH',
+  'GLITCH ARCHIVE',
 ] as const;
 
-const MENU_ICONS = [Video, SettingsCog, Clock, Tv, Globe] as const;
+const MENU_ICONS = [Video, SettingsCog, Clock, Tv, Globe, Terminal] as const;
 
 const PHOSPHORS: Record<Phosphor, PhosphorConfig> = {
   GREEN: {
@@ -99,6 +102,9 @@ export default function App() {
   const [logLines, setLogLines] = useState<string[]>([]);
   const [isTyping, setIsTyping] = useState(true);
   const [showMenu, setShowMenu] = useState(true);
+  const [showGlitchArchive, setShowGlitchArchive] = useState(false);
+  const [activeGlitchId, setActiveGlitchId] = useState('missing-textures');
+  const [demoActive, setDemoActive] = useState(true);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -219,6 +225,15 @@ export default function App() {
   }, []);
 
   const runMenuItem = useCallback((index: number) => {
+    if (index === 5) {
+      setMenuIndex(index);
+      setExecuting(false);
+      setShowMenu(false);
+      setShowGlitchArchive(true);
+      setDemoActive(true);
+      appendLog(['> GLITCH ARCHIVE', 'DATABASE READY // 24 VISUAL FAILURE SIMULATIONS']);
+      return;
+    }
     triggerExecute(index);
     appendLog([`> ${MENU_ITEMS[index]}`, `EXECUTING: ${MENU_ITEMS[index]}... OK`]);
   }, [appendLog, triggerExecute]);
@@ -240,6 +255,7 @@ export default function App() {
       currentTypingIndexRef.current = 0;
       setIsTyping(false);
       setLogLines([]);
+      setShowGlitchArchive(false);
       setShowMenu(true);
       return;
     }
@@ -250,14 +266,51 @@ export default function App() {
         'HELP - SEZNAM PRIKAZU:',
         'MENU / 1-5 / VCR / FEATURE / CLOCK / CHANNEL',
         'SET COLOR GREEN / ORANGE / NEUTRAL',
+        'GLITCHES / GLITCH 01-24 / RUN DEMO / STOP DEMO',
         'CLEAR / PLAY / STOP / EJECT / EXIT',
       ]);
       return;
     }
 
     if (command === 'MENU') {
+      setShowGlitchArchive(false);
       setShowMenu(true);
       appendLog([echo, 'MENU... OK']);
+      return;
+    }
+
+    if (['GLITCHES', 'ARCHIVE', 'GLITCH', 'GLITCH ARCHIVE'].includes(command)) {
+      setShowMenu(false);
+      setShowGlitchArchive(true);
+      setDemoActive(true);
+      appendLog([echo, 'GLITCH ARCHIVE... READY // 24 EFFECTS']);
+      return;
+    }
+
+    if (command.startsWith('GLITCH ')) {
+      const query = raw.trim().split(/\\s+/).slice(1).join(' ');
+      const entry = resolveGlitch(query);
+      if (entry) {
+        setActiveGlitchId(entry.id);
+        setShowMenu(false);
+        setShowGlitchArchive(true);
+        setDemoActive(true);
+        appendLog([echo, `LOADING GLITCH ${entry.code}: ${entry.title}... OK`]);
+      } else {
+        appendLog([echo, `GLITCH NOT FOUND: ${query}. USE GLITCHES OR GLITCH 01-24`]);
+      }
+      return;
+    }
+
+    if (command === 'STOP DEMO') {
+      setDemoActive(false);
+      appendLog([echo, 'DEMO PAUSED']);
+      return;
+    }
+
+    if (command === 'RUN DEMO') {
+      setDemoActive(true);
+      appendLog([echo, 'DEMO RUNNING']);
       return;
     }
 
@@ -283,6 +336,8 @@ export default function App() {
       '5': 4,
       'IDIOMA/LANGUE:ENGLISH': 4,
       'IDIOMA/LANGUE': 4,
+      'GLITCH ARCHIVE': 5,
+      '6': 5,
     };
 
     if (Object.prototype.hasOwnProperty.call(menuCommands, command)) {
@@ -353,6 +408,7 @@ export default function App() {
     if (event.key === 'Escape') {
       event.preventDefault();
       inputRef.current?.blur();
+      setShowGlitchArchive(false);
       setShowMenu(true);
       appendLog(['MENU... OK']);
     }
@@ -394,6 +450,7 @@ export default function App() {
       if (target?.closest('button')) return;
 
       if (event.key === 'Escape') {
+        setShowGlitchArchive(false);
         setShowMenu(true);
         return;
       }
@@ -422,7 +479,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuIndex, runMenuItem]);
+  }, [menuIndex, runMenuItem, showGlitchArchive]);
 
   const focusInput = () => inputRef.current?.focus();
 
@@ -463,7 +520,7 @@ export default function App() {
             <span className="glitch-text" data-text="&gt; VHS://MENU.EXE">&gt; VHS://MENU.EXE</span>
           </h1>
 
-          {showMenu && (
+          {showMenu && !showGlitchArchive && (
             <section className="terminal-menu" aria-label="Hlavní menu">
               <h2 className="menu-heading glitch-text" data-text="---------- MENU ----------">
                 ---------- MENU ----------
@@ -504,6 +561,16 @@ export default function App() {
                 SELECT: [↑] [↓] KEY <span aria-hidden="true">|</span> SET: [ENTER] KEY <span aria-hidden="true">|</span> END: [ACTION] KEY
               </p>
             </section>
+          )}
+
+          {showGlitchArchive && (
+            <GlitchArchive
+              selectedId={activeGlitchId}
+              demoActive={demoActive}
+              onSelect={(id) => { setActiveGlitchId(id); setDemoActive(true); }}
+              onToggleDemo={() => setDemoActive((active) => !active)}
+              onClose={() => { setShowGlitchArchive(false); setShowMenu(true); }}
+            />
           )}
 
           <div
@@ -551,7 +618,7 @@ export default function App() {
               <CornerDownLeft className="command-submit-icon" width={20} height={20} aria-hidden="true" focusable="false" />
             </button>
           </form>
-          <p className="command-hint">HISTORIE: [↑] [↓] V ŘÁDKU <span aria-hidden="true">•</span> ESC = MENU</p>
+          <p className="command-hint">HISTORIE: [↑] [↓] V ŘÁDKU <span aria-hidden="true">•</span> GLITCHES = ARCHIV <span aria-hidden="true">•</span> ESC = MENU</p>
         </div>
       </main>
 

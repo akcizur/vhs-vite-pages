@@ -69,3 +69,15 @@ Text systémových hlášek a výstupu příkazů se vypisuje postupně znak po 
 - `PLAY`, `STOP`, `EJECT`, `EXIT`
 
 Šipky nahoru/dolů ovládají menu, pokud není aktivní příkazový řádek; v příkazovém řádku procházejí historii. `Enter` spustí příkaz nebo vybranou položku menu. `Esc` vrátí menu.
+
+
+## Glitch archive
+
+Příkaz `GLITCHES` otevře interaktivní archiv 24 grafických a obrazových poruch. Kategorie lze filtrovat podle 3D enginu, video signálu a displeje. Každá položka nabízí popis, pravděpodobný zdroj a CSS vizuální simulaci.
+
+- `GLITCHES` nebo `GLITCH ARCHIVE` otevře katalog.
+- `GLITCH 01` až `GLITCH 24` otevře konkrétní simulaci; lze použít i název nebo ID efektu.
+- `RUN DEMO` a `STOP DEMO` spustí nebo pozastaví animaci.
+- `MENU` nebo `ESC` vrátí hlavní nabídku.
+
+Simulace pouze znázorňují vzhled popsaných jevů v prohlížeči. Nevyvolávají skutečné chyby GPU, fyziky, komprese ani poškození displeje.
