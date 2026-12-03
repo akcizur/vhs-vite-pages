@@ -15,10 +15,6 @@ type ShellStyle = CSSProperties & {
   '--phosphor-bright': string;
   '--phosphor-glow': string;
 };
-type PhosphorButtonStyle = CSSProperties & {
-  '--button-color': string;
-  '--button-glow': string;
-};
 
 const MENU_ITEMS = [
   'SET UP VCR',
@@ -377,28 +373,6 @@ export default function App() {
           style={{ top: `${glitchTop}%`, background: ph.primary, boxShadow: ph.glow }}
         />
       )}
-
-      <header className="phosphor-toolbar" aria-label="Výběr barvy displeje">
-        {PHOSPHOR_KEYS.map((key) => {
-          const color = PHOSPHORS[key];
-          const active = phosphor === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              className={`phosphor-button${active ? ' is-active' : ''}`}
-              onClick={() => selectPhosphor(key)}
-              aria-pressed={active}
-              style={{
-                '--button-color': color.primary,
-                '--button-glow': color.glow,
-              } as PhosphorButtonStyle}
-            >
-              {`[${color.label}]`}
-            </button>
-          );
-        })}
-      </header>
 
       {storageError && (
         <p className="storage-warning" role="status">
