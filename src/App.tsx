@@ -177,7 +177,7 @@ export default function App() {
         echo,
         'HELP - SEZNAM PRIKAZU:',
         'MENU / 1-5 / VCR / FEATURE / CLOCK / CHANNEL',
-        'THEME GREEN / ORANGE / NEUTRAL',
+        'SET COLOR GREEN / ORANGE / NEUTRAL',
         'CLEAR / PLAY / STOP / EJECT / EXIT',
       ]);
       return;
@@ -220,21 +220,21 @@ export default function App() {
       return;
     }
 
-    if (['THEME GREEN', 'COLOR GREEN', 'GREEN', 'ZELENY', 'ZELENA'].includes(command)) {
+    if (command === 'SET COLOR GREEN') {
       selectPhosphor('GREEN');
-      appendLog([echo, 'THEME: GREEN... OK']);
+      appendLog([echo, 'SET COLOR: GREEN... OK']);
       return;
     }
 
-    if (['THEME ORANGE', 'COLOR ORANGE', 'ORANGE', 'ORANZOVY', 'ORANZOVA'].includes(command)) {
+    if (command === 'SET COLOR ORANGE') {
       selectPhosphor('AMBER');
-      appendLog([echo, 'THEME: ORANGE... OK']);
+      appendLog([echo, 'SET COLOR: ORANGE... OK']);
       return;
     }
 
-    if (['THEME NEUTRAL', 'NEUTRAL', 'COLOR WHITE', 'WHITE', 'BILY', 'BILA'].includes(command)) {
+    if (command === 'SET COLOR NEUTRAL') {
       selectPhosphor('WHITE');
-      appendLog([echo, 'THEME: NEUTRAL... OK']);
+      appendLog([echo, 'SET COLOR: NEUTRAL... OK']);
       return;
     }
 
