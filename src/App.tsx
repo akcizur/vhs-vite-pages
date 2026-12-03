@@ -446,14 +446,14 @@ export default function App() {
         if (event.key === 'Enter' || event.key === ' ') return;
       }
 
-      // Toolbar and submit buttons keep their native keyboard behavior.
-      if (target?.closest('button')) return;
-
       if (event.key === 'Escape') {
         setShowGlitchArchive(false);
         setShowMenu(true);
         return;
       }
+
+      // Toolbar and submit buttons keep their native keyboard behavior.
+      if (target?.closest('button')) return;
 
       if (event.key === 'ArrowDown') {
         event.preventDefault();
